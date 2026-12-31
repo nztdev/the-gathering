@@ -1,0 +1,88 @@
+<!doctype html><html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover"><title>The Gathering</title>
+<link href="https://fonts.googleapis.com/css2?family=Fraunces:opsz,wght@9..144,400;9..144,700&family=Figtree:wght@400;500;700&display=swap" rel="stylesheet">
+<style>
+:root{--a:#2b1055;--b:#090616;--ink:#fff6e3;--gold:#ffd276}
+body[data-ch="1"]{--a:#6a1f12}body[data-ch="2"]{--a:#0c4a48}body[data-ch="3"]{--a:#6b0f3c}
+*{box-sizing:border-box}body{margin:0;min-height:100vh;color:var(--ink);font:18px/1.5 Figtree,system-ui,sans-serif;background:radial-gradient(circle at 50% -10%,var(--a),var(--b) 75%) var(--b) fixed}
+main{max-width:34rem;margin:auto;padding:calc(20px + env(safe-area-inset-top)) 18px calc(40px + env(safe-area-inset-bottom))}
+h1,h2,.f b{font-family:Fraunces,Georgia,serif;line-height:1.15;text-wrap:balance}h1{font-size:3rem;color:var(--gold);text-align:center;margin:.4em 0}h2{font-size:1.6rem;font-weight:400}
+button,input,select{font:inherit;border-radius:99px;padding:14px 20px;border:1px solid #ffd27688;min-width:0}
+input,select{background:#fff6e3;color:#1c1030}
+button{width:100%;margin-top:12px;cursor:pointer;font-weight:700;background:linear-gradient(#ffe3a6,#f0b84b);color:#2a1404;box-shadow:0 4px 0 #8a5a12}button:active{transform:translateY(3px);box-shadow:none}
+button.q{background:#ffffff12;color:var(--ink);box-shadow:none;font-weight:500}
+.cards{display:grid;grid-template-columns:1fr 1fr;gap:12px;margin:16px 0}
+.f{margin:0;border-radius:90px 90px 16px 16px;padding:18px 10px;min-height:185px;text-align:center;border:3px double #ffffffaa;color:#fff;background:var(--c);box-shadow:0 8px 20px #0007;font-weight:400;font-size:.9rem}
+.f i{display:block;font-style:normal;font-size:2.8rem}.f b{display:block;font-size:1.25rem;margin:4px 0}
+.f.on{outline:5px solid var(--gold);transform:scale(1.03)}
+.c0{--c:linear-gradient(#b23a48,#5d1525)}.c1{--c:linear-gradient(#23775a,#0d3b30)}.c2{--c:linear-gradient(#5b4bb7,#281d63)}.c3{--c:linear-gradient(#1d6f9c,#0c3352)}
+.bar{margin:14px 0}.bar span{display:block;height:18px;border-radius:9px;background:var(--c);border:1px solid #fff8;animation:g 1.2s ease-out}@keyframes g{from{width:0}}
+.row{display:flex;gap:8px;align-items:center}.row input{flex:1}.row button{width:auto;margin:0}
+.dial{width:150px;height:150px;margin:16px auto;border-radius:50%;display:grid;place-content:center;font:700 2.4rem Fraunces,Georgia,serif;background:radial-gradient(var(--b) 62%,#0000 63%),conic-gradient(var(--gold) calc(var(--p,1)*360deg),#ffffff22 0)}
+li{margin:8px 0}:focus-visible{outline:3px solid #fff}@media(prefers-reduced-motion:reduce){*{animation:none!important}}
+.fan{display:flex;justify-content:center;height:150px;margin-top:20px}.fan b{width:88px;height:128px;margin:0 -9px;border-radius:50px 50px 12px 12px;border:3px double #fff9;background:var(--c);display:grid;place-content:center;font-size:2.6rem;box-shadow:0 10px 24px #000a;transform-origin:50% 180%}
+.fan b:nth-child(1){transform:rotate(-15deg)}.fan b:nth-child(2){transform:rotate(-5deg)}.fan b:nth-child(3){transform:rotate(5deg)}.fan b:nth-child(4){transform:rotate(15deg)}
+h1{font-size:clamp(3rem,15vw,4.6rem);line-height:.95;text-shadow:0 4px 30px #ffb34766}
+.how{display:flex;gap:8px;padding:0;list-style:none;counter-reset:n;text-align:center;font-size:.85rem}.how li{flex:1;counter-increment:n}.how li:before{content:counter(n);display:block;margin:0 auto 6px;width:34px;line-height:34px;border-radius:50%;background:var(--gold);color:#2a1404;font-weight:700}
+.panel{background:#ffffff0d;border:1px solid #ffd27644;border-radius:28px;padding:16px}.panel select{flex:1}
+</style></head><body><main id="app"></main><script>
+let s,timer,pick=null,room='en';
+const KEY='gathering2';
+const L=(x,l=room)=>x.split('|')[l=='es'?1:0];
+const E=x=>String(x).replace(/[&<>"]/g,c=>'&#'+c.charCodeAt(0)+';');
+const P=[
+{n:'Practice: The Signal|Práctica: La Señal',f:['Alpha|Alfa','Beta|Beta','Gamma|Gamma','Delta|Delta'],d:['','','',''],
+r:['Four signals appear. Only the most chosen one survives. Pick the one you think most others will pick. No talking this first time!|Aparecen cuatro señales. Solo sobrevive la más elegida. Elige la que creas que elegirá la mayoría. ¡Esta primera vez sin hablar!','Again, but now you may talk, promise and bluff before choosing.|Otra vez, pero ahora podéis hablar, prometer y engañar antes de elegir.']},
+{n:'The Fall|La Caída',f:['The Shelter|El Refugio','The Wild|Lo Salvaje','The Ascendants|Los Ascendentes','The Fleet|La Flota'],d:['Safety and stability|Seguridad y estabilidad','Freedom and self-reliance|Libertad y autosuficiencia','Technology and progress|Tecnología y progreso','Movement and exploration|Movimiento y exploración'],
+r:['The lights of civilisation go out. Who do you follow?|Las luces de la civilización se apagan. ¿A quién seguís?','The Shelter has food for only half its people. The Fleet has found a route that may be a trap.|El Refugio solo tiene comida para la mitad. La Flota ha hallado una ruta que quizá sea una trampa.','The Ascendants can restore power, at an unknown price. The Wild says the collapse was planned.|Los Ascendentes pueden devolver la luz a un precio desconocido. Lo Salvaje dice que el colapso fue planeado.','A storm arrives tonight. This is the final choice.|Esta noche llega una tormenta. Es la última decisión.']},
+{n:'The Last Ship|El Último Barco',f:['The Captain|El Capitán','The Engineer|La Ingeniera','The Cook|El Cocinero','The Stowaway|El Polizón'],d:['Calm, and hiding something|Sereno, y oculta algo','Can fix anything, at a price|Lo arregla todo, con un precio','Controls the food|Controla la comida','Nobody invited them|Nadie le invitó'],
+r:['The ship is sinking. Whose lifeboat do you board?|El barco se hunde. ¿A qué bote subís?','Half the Cook’s food is spoiled. The Stowaway has a map.|La mitad de la comida del Cocinero está podrida. El Polizón tiene un mapa.','The Engineer can fix the radio, but only with parts from the Captain’s compass. The Captain admits he has been here before.|La Ingeniera puede arreglar la radio, pero solo con piezas de la brújula del Capitán. El Capitán admite que ya estuvo aquí.','Only one rescue signal is possible. The map shows the Captain’s last visit, when only the Cook came home.|Solo cabe una señal de rescate. El mapa muestra la última visita del Capitán, cuando solo volvió el Cocinero.']},
+{n:'The Four Doors|Las Cuatro Puertas',f:['Fresh Start|Empezar de Cero','Old Friends|Viejos Amigos','The Big Leap|El Gran Salto','Quiet Life|Vida Tranquila'],d:['A clean page|Una página en blanco','Familiar voices|Voces conocidas','Risk everything|Arriesgarlo todo','Nothing goes wrong|Nada sale mal'],
+r:['Four doors. Only one will stay open. Which do you walk through?|Cuatro puertas. Solo una quedará abierta. ¿Cuál cruzáis?','The Big Leap promises a fortune. Quiet Life offers one extra hour every day.|El Gran Salto promete una fortuna. Vida Tranquila ofrece una hora extra cada día.','Someone knocks from behind Old Friends. Fresh Start will erase one memory, and you cannot choose which.|Alguien llama desde Viejos Amigos. Empezar de Cero borrará un recuerdo, y no podéis elegir cuál.','The knocker is an older you, saying: “Don’t trust the door that promised the most.”|Quien llama es tu yo del futuro: «No te fíes de la puerta que más prometía».']}];
+const I=[['α','β','γ','δ'],['🏠','🐺','🚀','⛵'],['⚓','🔧','🍲','🎒'],['🌅','🤝','🪂','🛋️']];
+const card=(o,l,tag,x='')=>`<${tag} class="f c${o}" ${x}><i aria-hidden="true">${I[s.p][o]}</i><b>${L(P[s.p].f[o],l)}</b>${P[s.p].d[o]?L(P[s.p].d[o],l):''}</${tag}>`;
+const fresh=()=>({u:[],v:'setup',p:0,r:0});
+try{s=JSON.parse(localStorage.getItem(KEY))}catch(e){}
+s=s||fresh();room=s.room||'en';
+function go(v){s.v=v;pick=null;draw()}
+const btn=(t,a,c='')=>`<button class="${c}" onclick="${a}">${L(t)}</button>`;
+function add(){const n=name.value.trim();if(!n||s.u.length>=20)return;s.u.push({n,team:team.value=='1',l:lang.value,pts:0,wins:0});draw();name.focus()}
+function phase(p){s.p=p;s.r=0;s.opts=[0,1,2,3];s.u.forEach(u=>{u.out=false;if(p==1){u.pts=0;u.wins=0}});go('story')}
+function vote(){s.i=0;s.votes=[];go('pass')}
+function cast(c){s.votes[s.i]=c;s.i++;go(s.i<s.u.length?'pass':'gate')}
+function reveal(){
+ const count=s.opts.map(o=>s.u.filter((u,i)=>!u.out&&s.votes[i]===o).length),max=Math.max(...count),win=s.opts.filter((o,k)=>max&&count[k]==max),gone=[];
+ s.u.forEach((u,i)=>{const hit=win.includes(s.votes[i]);
+  if(u.out){if(hit)u.pts++}else if(max){if(hit)u.pts++;else{u.out=true;gone.push(u.n)}}});
+ s.res={rows:s.opts.map((o,k)=>[o,count[k]]),win,gone};
+ if(s.p&&!gone.length&&s.opts.length>2){const low=count.indexOf(Math.min(...count));s.res.drop=s.opts.splice(low,1)[0]}
+ go('result')}
+function next(){
+ const a=s.u.filter(u=>!u.out);s.r++;
+ if(s.p?(a.length==1||s.r>=4):s.r>=2){if(s.p)a.forEach(u=>{u.pts+=3;u.wins++});go('end')}else go('story')}
+function clock(n){clearInterval(timer);const el=document.getElementById('clock');timer=setInterval(()=>{el.textContent=--n;el.style.setProperty('--p',n/60);if(n<=0){clearInterval(timer);el.textContent=L('Time!|¡Tiempo!');navigator.vibrate&&navigator.vibrate(400)}},1000)}
+const timerUI=()=>`<div class="dial" id="clock" role="timer">60</div>${btn('Start 60-second timer|Iniciar 60 segundos','clock(60)','q')}`;
+const scores=()=>'<ol>'+[...s.u].sort((a,b)=>b.pts-a.pts||b.wins-a.wins).map(u=>`<li>${E(u.n)}: ${u.pts} ${L('pts|puntos')}${u.out?' ('+L('exiled|en el exilio')+')':''}</li>`).join('')+'</ol>';
+function reset(){if(confirm(L('Erase this game?|¿Borrar esta partida?'))){s={...fresh(),u:s.u.map(u=>({...u,pts:0,wins:0,out:false}))};draw()}}
+function draw(){
+ clearInterval(timer);s.room=room;try{localStorage.setItem(KEY,JSON.stringify(s))}catch(e){}
+ const ph=P[s.p],fn=o=>L(ph.f[o]),head=()=>`<p>${L(ph.n)}, ${L('round|ronda')} ${s.r+1}</p>`;let h='';
+ if(s.v=='setup')h=`<div class="fan" aria-hidden="true">${I[1].map((x,i)=>`<b class="c${i}">${x}</b>`).join('')}</div><h1>The<br>Gathering</h1>
+ ${s.u.map((u,i)=>`<div class="row"><p style="flex:1">${E(u.n)} (${L(u.team?'team|equipo':'solo|individual')}, ${u.l.toUpperCase()})</p><button class="q" aria-label="${L('Remove|Quitar')}" onclick="s.u.splice(${i},1);draw()">✕</button></div>`).join('')}
+ <ol class="how">${['Talk and bluff|Hablad y engañad','Choose in secret|Elegid en secreto','Side with the crowd or be exiled|Id con la mayoría o al exilio'].map(x=>`<li>${L(x)}</li>`).join('')}</ol><div class="panel"><div class="row"><input id="name" maxlength="24" placeholder="${L('Player or team name|Nombre de jugador o equipo')}" onkeydown="if(event.key=='Enter')add()"></div>
+ <div class="row" style="margin-top:8px"><select id="team"><option value="0">${L('Solo|Individual')}</option><option value="1">${L('Team|Equipo')}</option></select><select id="lang"><option value="en">English</option><option value="es" ${room=='es'?'selected':''}>Español</option></select></div>
+ ${btn('Add|Añadir','add()','q')}<p>${s.u.length}/20. ${L('Each player or team gets one vote.|Cada jugador o equipo tiene un voto.')}</p></div>${s.u.length>1?btn('Start the game|Empezar la partida','phase(0)'):''}`;
+ if(s.v=='story')h=`${head()}<h2>${L(ph.r[s.r])}</h2><div class="cards">${s.opts.map(o=>card(o,room,'div')).join('')}</div>${s.p||s.r?`<p>${L('Discuss. Alliances are allowed, and so is betrayal.|Debatid. Se permiten las alianzas y las traiciones.')}</p>`+timerUI():''}${btn('Vote in secret|Votar en secreto','vote()')}`;
+ if(s.v=='pass'){const u=s.u[s.i];h=`<p>${L('Pass the device to|Pasad el móvil a',u.l)}</p><h1>${E(u.n)}</h1><p>${L('Nobody else should look.|Que nadie más mire.',u.l)}${u.team?' '+L('Agree as a team.|Decidid en equipo.',u.l):''}</p><button onclick="go('vote')">${L('It’s me|Soy yo',u.l)}</button>`}
+ if(s.v=='vote'){const u=s.u[s.i],l=u.l;h=`<h2>${E(u.n)}</h2><p>${u.out?L('You are exiled, but you can still score: which one will win?|Estás en el exilio, pero aún puedes puntuar: ¿cuál ganará?',l):L('Choose the one you think will get the most votes.|Elige la que creas que tendrá más votos.',l)}</p>
+ <div class="cards">${s.opts.map(o=>card(o,l,'button',`aria-pressed="${pick===o}" onclick="pick=${o};draw()"`).replace('class="f ',pick===o?'class="f on ':'class="f ')).join('')}</div>
+ ${pick===null?'':`<button onclick="cast(pick)">${L('Confirm and hide|Confirmar y ocultar',l)}</button>`}<button class="q" onclick="cast(null)">${L('Skip (abstain)|Abstenerse',l)}</button>`}
+ if(s.v=='gate')h=`<h1>${L('All votes are in|Ya están todos los votos')}</h1><p>${L('Put the device where everyone can see it.|Poned el móvil donde todos lo vean.')}</p>${btn('Reveal|Revelar','reveal()')}`;
+ if(s.v=='result'){const r=s.res;h=`${head()}<h1>${r.win.length?r.win.map(fn).join(' + '):L('No votes|Sin votos')}</h1>${r.rows.map(([o,c])=>`<div class="bar c${o}">${I[s.p][o]} ${fn(o)}: <b>${c}</b><span style="width:${3+97*c/Math.max(1,...r.rows.map(x=>x[1]))}%"></span></div>`).join('')}
+ <h2>${r.gone.length?L('Exiled: |Al exilio: ')+r.gone.map(E).join(', '):L('Nobody is exiled.|Nadie va al exilio.')}</h2>${r.drop!=null?`<p>${fn(r.drop)} ${L('vanishes from the choices.|desaparece de las opciones.')}</p>`:''}<p>${L('React, accuse, explain yourselves.|Reaccionad, acusad, explicaos.')}</p>${timerUI()}${btn('Next|Siguiente','next()')}`}
+ if(s.v=='end'){const last=s.p==P.length-1;h=`<h1>${s.u.filter(u=>!u.out).map(u=>E(u.n)).join(' + ')}</h1><p>${s.p?L('wins this chapter: +3 points.|gana este capítulo: +3 puntos.')+'</p>'+scores():L('wins the practice! Scores now reset and everyone returns.|gana la práctica. Los puntos vuelven a cero y regresan todos.')+'</p>'}${last?btn('Crown the champion|Coronar al campeón',"go('champ')"):`<p>${L('Everyone returns. Ready?|Vuelven todos. ¿Preparados?')}</p>${btn('Everyone is ready: next chapter|Todos listos: siguiente capítulo',`phase(${s.p+1})`)}`}`}
+ if(s.v=='champ'){const key=u=>u.pts*100+u.wins,top=Math.max(...s.u.map(key));h=`<div class="dial">🏆</div><h1>${s.u.filter(u=>key(u)==top).map(u=>E(u.n)).join(' + ')}</h1><h2>${L('Champion of the Gathering.|Gana The Gathering.')}</h2>${scores()}`}
+ app.innerHTML=h+`<button class="q" onclick="room=room=='en'?'es':'en';draw()">${room=='en'?'Español':'English'}</button>${s.v!='setup'?btn('New game|Nueva partida','reset()','q'):''}`;
+ document.documentElement.lang=room;document.body.dataset.ch=s.v=='setup'?0:s.p;
+}
+draw();if('serviceWorker'in navigator)navigator.serviceWorker.register('sw.js').catch(()=>{});
+</script></body></html>
