@@ -18,7 +18,16 @@ button.q{background:#ffffff12;color:var(--ink);box-shadow:none;font-weight:500}
 .bar{margin:14px 0}.bar span{display:block;height:18px;border-radius:9px;background:var(--c);border:1px solid #fff8;animation:g 1.2s ease-out}@keyframes g{from{width:0}}
 .row{display:flex;gap:8px;align-items:center}.row input{flex:1}.row button{width:auto;margin:0}
 .dial{width:150px;height:150px;margin:16px auto;border-radius:50%;display:grid;place-content:center;font:700 2.4rem Fraunces,Georgia,serif;background:radial-gradient(var(--b) 62%,#0000 63%),conic-gradient(var(--gold) calc(var(--p,1)*360deg),#ffffff22 0)}
-li{margin:8px 0}:focus-visible{outline:3px solid #fff}@media(prefers-reduced-motion:reduce){*{animation:none!important}}
+li{margin:8px 0}:focus-visible{outline:3px solid #fff}.in{animation:in .45s ease-out}@keyframes in{from{opacity:0;transform:translateY(14px)}}
+.track{display:flex;gap:6px;font-size:.72rem;text-align:center}.track div{flex:1;border-top:4px solid #ffffff2a;padding-top:4px;opacity:.6}.track .done{border-color:#ffd27688}.track .now{border-color:var(--gold);opacity:1;font-weight:700}
+.turn{display:flex;gap:4px;justify-content:center;flex-wrap:wrap;margin:18px 0}.turn i{width:11px;height:11px;border-radius:50%;background:#ffffff33}.turn i.on{background:var(--gold)}
+.seal{font-size:4.5rem;text-align:center;animation:bob 2.4s ease-in-out infinite}@keyframes bob{50%{transform:translateY(-8px) rotate(4deg)}}
+button[onclick="cast(pick)"]{position:sticky;bottom:12px;z-index:2}
+.bar{background:#ffffff0d;border-radius:14px;padding:10px 14px;opacity:.6}.bar.win{opacity:1;outline:2px solid var(--gold);box-shadow:0 0 28px #ffd27655}.bar.win b:after{content:" 👑"}
+ol:not(.how){padding:0;list-style:none;counter-reset:r}ol:not(.how) li{counter-increment:r;background:#ffffff12;border-radius:14px;padding:10px 14px}ol:not(.how) li:before{content:counter(r)". ";color:var(--gold);font-weight:700}
+footer{display:flex;gap:10px;margin-top:28px}footer button{font-size:.85rem;padding:9px}
+.drop{position:fixed;top:-20px;font-size:1.4rem;pointer-events:none;animation:fall 3.5s linear forwards}@keyframes fall{to{transform:translateY(105vh) rotate(540deg)}}
+@media(prefers-reduced-motion:reduce){*{animation:none!important}}
 .fan{display:flex;justify-content:center;height:150px;margin-top:20px}.fan b{width:min(88px,21vw);height:128px;flex:none;margin:0 -9px;border-radius:50px 50px 12px 12px;border:3px double #fff9;background:var(--c);display:grid;place-content:center;font-size:2.6rem;box-shadow:0 10px 24px #000a;transform-origin:50% 100%}
 .fan b:nth-child(1){transform:rotate(-15deg)}.fan b:nth-child(2){transform:rotate(-5deg)}.fan b:nth-child(3){transform:rotate(5deg)}.fan b:nth-child(4){transform:rotate(15deg)}
 h1{font-size:clamp(3rem,15vw,4.6rem);line-height:.95;text-shadow:0 4px 30px #ffb34766}
@@ -84,5 +93,16 @@ function draw(){
  app.innerHTML=h+`<button class="q" onclick="room=room=='en'?'es':'en';draw()">${room=='en'?'Español':'English'}</button>${s.v!='setup'?btn('New game|Nueva partida','reset()','q'):''}`;
  document.documentElement.lang=room;document.body.dataset.ch=s.v=='setup'?0:s.p;
 }
+let seen;const base=draw;draw=function(){base();polish()};
+function polish(){
+ const key=s.v+s.p+s.r+s.i,fresh=key!==seen;seen=key;
+ const foot=document.createElement('footer');app.querySelectorAll('button[onclick^="room="],button[onclick="reset()"]').forEach(b=>foot.append(b));app.append(foot);
+ if(s.v!='setup'&&s.v!='champ')app.insertAdjacentHTML('afterbegin','<div class="track">'+['Practice|Práctica','I','II','III'].map((t,i)=>`<div class="${i<s.p?'done':i==s.p?'now':''}">${i?t:L(t)}</div>`).join('')+'</div>');
+ if(s.v=='pass'){const h=app.querySelector('h1');h.insertAdjacentHTML('beforebegin','<div class="seal" aria-hidden="true">✉️</div>');h.insertAdjacentHTML('afterend',`<div class="turn" role="img" aria-label="${s.i+1}/${s.u.length}">${s.u.map((u,i)=>`<i class="${i<=s.i?'on':''}"></i>`).join('')}</div>`)}
+ if(s.v=='result')app.querySelectorAll('.bar').forEach((el,i)=>s.res.win.includes(s.res.rows[i][0])&&el.classList.add('win'));
+ if(fresh){app.classList.remove('in');void app.offsetWidth;app.classList.add('in');scrollTo(0,0);
+  if(s.v=='champ'&&!matchMedia('(prefers-reduced-motion:reduce)').matches)for(let i=0;i<50;i++){const d=document.createElement('span');d.className='drop';d.textContent=['🎉','✨','🎊','⭐'][i%4];d.style.left=Math.random()*95+'vw';d.style.animationDelay=Math.random()*2+'s';document.body.append(d);setTimeout(()=>d.remove(),6000)}}
+}
+addEventListener('click',()=>{if(!window.lock&&navigator.wakeLock){window.lock=navigator.wakeLock.request('screen').then(w=>w.onrelease=()=>window.lock=null).catch(()=>window.lock=null)}});
 draw();if('serviceWorker'in navigator)navigator.serviceWorker.register('sw.js').catch(()=>{});
 </script></body></html>
