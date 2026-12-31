@@ -1,4 +1,4 @@
-<!doctype html><html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover"><title>The Gathering</title>
+<!doctype html><html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover"><link rel="icon" href="data:image/svg+xml,<svg xmlns=%22http://www.w3.org/2000/svg%22 viewBox=%220 0 100 100%22><text y=%22.9em%22 font-size=%2290%22>🎭</text></svg>"><title>The Gathering</title>
 <link href="https://fonts.googleapis.com/css2?family=Fraunces:opsz,wght@9..144,400;9..144,700&family=Figtree:wght@400;500;700&display=swap" rel="stylesheet">
 <style>
 :root{--a:#2b1055;--b:#090616;--ink:#fff6e3;--gold:#ffd276}
@@ -19,7 +19,7 @@ button.q{background:#ffffff12;color:var(--ink);box-shadow:none;font-weight:500}
 .row{display:flex;gap:8px;align-items:center}.row input{flex:1}.row button{width:auto;margin:0}
 .dial{width:150px;height:150px;margin:16px auto;border-radius:50%;display:grid;place-content:center;font:700 2.4rem Fraunces,Georgia,serif;background:radial-gradient(var(--b) 62%,#0000 63%),conic-gradient(var(--gold) calc(var(--p,1)*360deg),#ffffff22 0)}
 li{margin:8px 0}:focus-visible{outline:3px solid #fff}@media(prefers-reduced-motion:reduce){*{animation:none!important}}
-.fan{display:flex;justify-content:center;height:150px;margin-top:20px}.fan b{width:88px;height:128px;margin:0 -9px;border-radius:50px 50px 12px 12px;border:3px double #fff9;background:var(--c);display:grid;place-content:center;font-size:2.6rem;box-shadow:0 10px 24px #000a;transform-origin:50% 180%}
+.fan{display:flex;justify-content:center;height:150px;margin-top:20px}.fan b{width:min(88px,21vw);height:128px;flex:none;margin:0 -9px;border-radius:50px 50px 12px 12px;border:3px double #fff9;background:var(--c);display:grid;place-content:center;font-size:2.6rem;box-shadow:0 10px 24px #000a;transform-origin:50% 100%}
 .fan b:nth-child(1){transform:rotate(-15deg)}.fan b:nth-child(2){transform:rotate(-5deg)}.fan b:nth-child(3){transform:rotate(5deg)}.fan b:nth-child(4){transform:rotate(15deg)}
 h1{font-size:clamp(3rem,15vw,4.6rem);line-height:.95;text-shadow:0 4px 30px #ffb34766}
 .how{display:flex;gap:8px;padding:0;list-style:none;counter-reset:n;text-align:center;font-size:.85rem}.how li{flex:1;counter-increment:n}.how li:before{content:counter(n);display:block;margin:0 auto 6px;width:34px;line-height:34px;border-radius:50%;background:var(--gold);color:#2a1404;font-weight:700}
@@ -45,7 +45,7 @@ try{s=JSON.parse(localStorage.getItem(KEY))}catch(e){}
 s=s||fresh();room=s.room||'en';
 function go(v){s.v=v;pick=null;draw()}
 const btn=(t,a,c='')=>`<button class="${c}" onclick="${a}">${L(t)}</button>`;
-function add(){const n=name.value.trim();if(!n||s.u.length>=20)return;s.u.push({n,team:team.value=='1',l:lang.value,pts:0,wins:0});draw();name.focus()}
+function add(){const $=id=>document.getElementById(id),name=$('name'),team=$('team'),lang=$('lang'),n=name.value.trim();if(!n||s.u.length>=20)return;s.u.push({n,team:team.value=='1',l:lang.value,pts:0,wins:0});draw();document.getElementById('name').focus()}
 function phase(p){s.p=p;s.r=0;s.opts=[0,1,2,3];s.u.forEach(u=>{u.out=false;if(p==1){u.pts=0;u.wins=0}});go('story')}
 function vote(){s.i=0;s.votes=[];go('pass')}
 function cast(c){s.votes[s.i]=c;s.i++;go(s.i<s.u.length?'pass':'gate')}
