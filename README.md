@@ -18,9 +18,13 @@ A pass-the-phone party game of talking, bluffing and secret choices, for friends
 
 A two-round practice comes first, and its points are erased. Three chapters follow, of up to four rounds each: **The Fall**, **The Last Ship** and **The Four Doors**. The most points wins; ties are split by chapters survived.
 
+## Files
+
+Stories are in `stories.js`, rules in `app.js`, app screens in `shell.js`. Change `VERSION` in `sw.js` on each release.
+
 ## Hosting on GitHub Pages
 
-1. Put `index.html` and `sw.js` in the top level of the repository.
+1. Put all the files in the top level of the repository.
 2. Go to **Settings > Pages**, choose **Deploy from a branch**, then `main` and `/ (root)`.
 3. Open the link once while online and reload it, so it can work offline.
 

@@ -1,0 +1,14 @@
+#bar{display:flex;gap:8px;justify-content:flex-end;max-width:34rem;margin:auto;padding:calc(8px + env(safe-area-inset-top)) 18px 0}
+#bar button{width:auto;margin:0;padding:6px 14px;font-size:.85rem}#bar button:first-child{margin-right:auto}
+main{padding-top:12px}footer{display:none}
+dialog{background:#1c1038;color:var(--ink);border:1px solid var(--gold);border-radius:24px;width:min(30rem,92vw);padding:22px}dialog::backdrop{background:#000b}
+[data-step="1"] .fan,[data-step="1"] h1,[data-step="1"] .how,[data-step="2"] .fan,[data-step="2"] h1,[data-step="2"] .how,[data-step="1"] .mode,[data-step="2"] .players,[data-step="1"] .start{display:none}
+[data-l="en"] #custom-fields input[id$="es"],[data-l="es"] #custom-fields input[id$="en"]{display:none}
+#custom-fields input{width:100%;margin-top:8px}
+.steps{font-size:.9rem;color:var(--gold);letter-spacing:.04em}.home{text-align:center}
+.calm *,.calm *:before,.calm *:after{animation:none!important}.big-text{font-size:22px}
+.nosay .say p,.nosay .say:not(:has(p)){font-size:0}.nosay .say{padding-block:8px}.say small{cursor:pointer}
+.stage h1,.stage .bar,.stage h2,.stage .say{animation:pop .5s both}.stage h1{animation-delay:1.6s}.stage .bar{animation-delay:.3s}.stage .bar:nth-of-type(2n){animation-delay:.7s}.stage h2{animation-delay:2.2s}.stage .say{animation-delay:2.6s}
+@keyframes pop{from{opacity:0;transform:scale(.85)}}
+@media(min-width:800px){main,#bar{max-width:52rem}.cards{grid-template-columns:repeat(4,1fr)}}
+#app[data-step="2"]>.row{display:none}
